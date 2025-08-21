@@ -1,0 +1,95 @@
+require('dotenv').config();
+
+// دالة مساعدة للتحقق من صحة القيم الرقمية
+// دالة محسنة للتحقق من صحة القيم الرقمية
+const validateNumber = (value, defaultValue, min = null, max = null) => {
+  // تحقق أولاً إذا كانت القيمة رقمية
+  if (value && !/^-?\d+$/.test(value)) {
+    return defaultValue;
+  }
+  
+  const num = parseInt(value);
+  if (isNaN(num)) return defaultValue;
+  if (min !== null && num < min) return min;
+  if (max !== null && num > max) return max;
+  return num;
+};
+
+// دالة مساعدة للتحقق من صحة القيم النصية
+const validateString = (value, defaultValue) => {
+  return value ? value.trim() : defaultValue;
+};
+
+// دالة مساعدة للتحقق من صحة القيم المنطقية
+const validateBoolean = (value, defaultValue) => {
+  if (value === 'true' || value === true) return true;
+  if (value === 'false' || value === false) return false;
+  return defaultValue;
+};
+
+module.exports = {
+  bot: {
+    token: validateString(process.env.BOT_TOKEN, ''),
+    username: validateString(process.env.BOT_USERNAME, 'carmel_supermarket_bot')
+  },
+
+  database: {
+    path: validateString(process.env.DB_PATH, './database/carmel_supermarket.db')
+  },
+
+  store: {
+    name: validateString(process.env.STORE_NAME, 'سوبر ماركت كرميل'),
+    nameEn: validateString(process.env.STORE_NAME_EN, 'Carmel Supermarket'),
+    phone: validateString(process.env.STORE_PHONE, '+963123456789'),
+    address: validateString(process.env.STORE_ADDRESS, 'دمشق، سوريا'),
+    openHour: validateNumber(process.env.STORE_OPEN_HOUR, 8, 0, 23),
+    closeHour: validateNumber(process.env.STORE_CLOSE_HOUR, 22, 0, 23),
+    latitude: parseFloat(process.env.STORE_LATITUDE) || 33.5138,
+    longitude: parseFloat(process.env.STORE_LONGITUDE) || 36.2765
+  },
+
+  delivery: {
+    baseFee: validateNumber(process.env.DELIVERY_FEE_BASE, 500, 0),
+    feePerKm: validateNumber(process.env.DELIVERY_FEE_PER_KM, 100, 0),
+    maxDistance: validateNumber(process.env.MAX_DELIVERY_DISTANCE, 20, 1)
+  },
+
+  shamcash: {
+    apiUrl: validateString(process.env.SHAMCASH_API_URL, 'https://shamcash.sy/api'),
+    merchantId: validateString(process.env.SHAMCASH_MERCHANT_ID, ''),
+    apiKey: validateString(process.env.SHAMCASH_API_KEY, '')
+  },
+
+  admins: process.env.ADMIN_IDS ?
+    process.env.ADMIN_IDS.split(',').map(id => {
+      const num = parseInt(id.trim());
+      return isNaN(num) ? null : num;
+    }).filter(id => id !== null) :
+    [],
+
+  // إعدادات المجموعة الإدارية
+  adminGroup: {
+    enabled: validateBoolean(process.env.ADMIN_GROUP_ENABLED, false),
+    groupId: validateString(process.env.ADMIN_GROUP_ID, '1234567890'), // قيمة افتراضية مثال
+    inviteLink: validateString(process.env.ADMIN_GROUP_INVITE, 'https://t.me/joinchat/example')
+  },
+
+  // إعدادات الإشعارات
+  notifications: {
+    enabled: validateBoolean(process.env.ADMIN_NOTIFICATION_ENABLED, true),
+    lowStockThreshold: validateNumber(process.env.LOW_STOCK_THRESHOLD, 5, 0),
+    dailyReportTime: validateString(process.env.DAILY_REPORT_TIME, '18:00')
+  },
+
+  // إعدادات المطور
+  developer: {
+    id: validateString(process.env.DEVELOPER_ID, '')
+  },
+
+  // إعدادات عامة
+  app: {
+    environment: validateString(process.env.NODE_ENV, 'development'),
+    debug: validateBoolean(process.env.DEBUG, false),
+    port: validateNumber(process.env.PORT, 3000, 1, 65535)
+  }
+};
